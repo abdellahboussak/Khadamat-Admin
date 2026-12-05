@@ -1,0 +1,13 @@
+# Projet : KHADAMAT
+# Fichier : db.properties.example
+# Description : Modele de configuration locale : copier en db.properties (fichier ignore par Git)
+# Responsable(s) :
+# - EL OUALI Ahmed
+# - BOUSSAK Abdellah
+# - BOUSSAK Abderrahman
+db.url=jdbc:mysql://localhost:3306/khadamat
+db.user=root
+db.password=METTRE_VOTRE_MOT_DE_PASSE_ICI
+# Optionnel : meme valeur que CIN_ENCRYPTION_KEY du backend (16 caracteres minimum) pour afficher les CIN.
+# Cle du profil dev du backend : voir application-dev.yml
+security.cin-key=
