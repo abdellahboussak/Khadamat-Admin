@@ -41,12 +41,37 @@ public class CinCrypto {
     /** @throws IllegalStateException valeur corrompue ou mauvaise cle (le tag GCM ne correspond pas) */
     public String decrypt(String stored) {
         try {
-            byte[] all = Base64.getDecoder().decode(stored);
+            return new String(decryptBytes(Base64.getDecoder().decode(stored)), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("Déchiffrement impossible", e);
+        }
+    }
+
+    /** Photos : octets bruts IV (12) || image chiffree + tag GCM, comme le backend. */
+    public byte[] decryptBytes(byte[] all) {
+        try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, all, 0, IV_BYTES));
-            return new String(cipher.doFinal(all, IV_BYTES, all.length - IV_BYTES), StandardCharsets.UTF_8);
+            return cipher.doFinal(all, IV_BYTES, all.length - IV_BYTES);
         } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException("Déchiffrement impossible", e);
+        }
+    }
+
+    /** Utilise par les tests pour fabriquer des photos chiffrees comme le fait le backend. */
+    public byte[] encryptBytes(byte[] plain) {
+        try {
+            byte[] iv = new byte[IV_BYTES];
+            new java.security.SecureRandom().nextBytes(iv);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
+            byte[] encrypted = cipher.doFinal(plain);
+            byte[] all = new byte[iv.length + encrypted.length];
+            System.arraycopy(iv, 0, all, 0, iv.length);
+            System.arraycopy(encrypted, 0, all, iv.length, encrypted.length);
+            return all;
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Chiffrement impossible", e);
         }
     }
 }

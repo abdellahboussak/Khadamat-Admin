@@ -21,6 +21,7 @@ import com.khadamat.admin.dao.jdbc.ReportJdbcDao;
 import com.khadamat.admin.dao.jdbc.StatsJdbcDao;
 import com.khadamat.admin.dao.jdbc.UserAdminJdbcDao;
 import com.khadamat.admin.dao.jdbc.UserJdbcDao;
+import com.khadamat.admin.dao.jdbc.VerificationDocumentJdbcDao;
 import com.khadamat.admin.db.ConnectionFactory;
 import com.khadamat.admin.db.Database;
 import com.khadamat.admin.db.SchemaBootstrap;
@@ -73,7 +74,8 @@ public final class Main {
             CinCrypto cinCrypto = config.hasCinKey() ? new CinCrypto(config.cinKey()) : null;
             BookingJdbcDao bookingDao = new BookingJdbcDao(database);
             appServices = new AppServices(
-                    new VerificationService(new ProfessionalJdbcDao(database), new NotificationJdbcDao(database),
+                    new VerificationService(new ProfessionalJdbcDao(database),
+                            new VerificationDocumentJdbcDao(database), new NotificationJdbcDao(database),
                             cinCrypto, audit, database, clock),
                     new UserAdminService(new UserAdminJdbcDao(database), userDao, audit, database, clock),
                     new ReportService(new ReportJdbcDao(database), bookingDao, new MessageJdbcDao(database), audit,
